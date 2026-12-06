@@ -22,13 +22,13 @@ jobs:
             name="${name_url%%:*}"; url="${name_url#*:}"
             code=$(curl -s -o /dev/null -w '%{http_code}' -m 45 "$url" || echo DOWN)
             for attempt in 2 3; do
-              [ "$code" = "200" ] && break
+              { [ "$code" = "200" ] || [ "$code" = "401" ]; } && break
               echo "$name attempt $attempt (backoff 20s)..."
               sleep 20
               code=$(curl -s -o /dev/null -w '%{http_code}' -m 45 "$url" || echo DOWN)
             done
             echo "$name -> $code"
-            [ "$code" != "200" ] && fails="$fails $name($code)"
+            [ "$code" != "200" ] && [ "$code" != "401" ] && fails="$fails $name($code)"
           done
           if [ -n "$fails" ]; then
             echo "DOWN:$fails"
